@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.ronithcheriyan.inkro",
+      "sha256_cert_fingerprints": ["BE:5A:80:28:2B:9F:0A:56:DF:41:58:10:46:E0:8C:AF:44:0E:E7:5D:DF:38:F3:C9:EF:85:9D:8D:13:2C:2B:2A"]
+    }
+  }
+]

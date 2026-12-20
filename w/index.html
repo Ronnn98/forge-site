@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>A workout shared with you · Inkro</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #0E0E10; color: #F5F5F7; font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 480px; margin: 0 auto; padding: 32px 20px 48px; }
+  .brand { color: #97979F; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
+  h1 { font-size: 28px; margin: 10px 0 4px; }
+  .sub { color: #97979F; margin: 0 0 22px; }
+  .card { background: #1A1A1C; border-radius: 16px; padding: 14px 16px; margin: 0 0 10px; }
+  .card h2 { font-size: 16px; margin: 0 0 6px; }
+  .ex { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; padding: 3px 0; }
+  .ex span:last-child { color: #97979F; white-space: nowrap; }
+  .btn { display: block; text-align: center; background: #F5F5F7; color: #0E0E10; font-weight: 700; border-radius: 14px;
+         padding: 15px; text-decoration: none; margin: 22px 0 10px; }
+  .muted { color: #97979F; font-size: 13px; text-align: center; }
+  .muted a { color: #F5F5F7; }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">Inkro</div>
+  <h1 id="name">A workout shared with you</h1>
+  <p class="sub" id="sub">Opening…</p>
+  <div id="list"></div>
+  <a class="btn" id="open" href="#">Open in Inkro</a>
+  <p class="muted">Adds your own copy — change it however you like.<br>Don't have Inkro yet? <a href="https://inkro.com.au">Get it here</a>.</p>
+</main>
+<script>
+  // Anyone with the link can see what's in it; only Inkro adds it. Read through the database's shared_workout().
+  const SUPABASE = "https://pmszcgmxwbxopoquijcn.supabase.co";
+  const KEY = "sb_publishable_W3e8wr6NNzZRogFgZmue2g_WAVyELqq";   // the public (publishable) key the apps use
+  const code = new URLSearchParams(location.search).get("c") || location.pathname.split("/w/")[1] || "";
+  const ok = /^[A-Za-z0-9_-]{12}$/.test(code);
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+  $("open").href = ok ? "inkro://w/" + code : "https://inkro.com.au";
+  if (!ok) { $("sub").textContent = "This link isn't complete. Ask for it again."; }
+  else fetch(SUPABASE + "/rest/v1/rpc/shared_workout", {
+    method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify({ code }),
+  }).then((r) => r.ok ? r.json() : null).then((s) => {
+    if (!s || !Array.isArray(s.routines)) { $("sub").textContent = "This link doesn't work any more. Ask whoever shared it to share it again."; return; }
+    const one = s.kind !== "folder";
+    $("name").textContent = s.name;
+    document.title = s.name + " · Inkro";
+    const who = (s.sender || "").trim().split(" ")[0];
+    $("sub").textContent = (one ? plural((s.routines[0].exercises || []).length, "exercise") : plural(s.routines.length, "workout")) + (who ? " · from " + who : "");
+    for (const r of s.routines) {
+      const card = el("div", "card");
+      card.appendChild(el("h2", null, r.name));
+      for (const e of r.exercises || []) {
+        const sets = (e.sets || []).length, reps = e.repLow ? (e.repHigh && e.repHigh !== e.repLow ? `${e.repLow}–${e.repHigh}` : `${e.repLow}`) : ((e.sets || [])[0] || {}).reps;
+        const row = el("div", "ex"); row.appendChild(el("span", null, e.name)); row.appendChild(el("span", null, sets + (reps ? " × " + reps : " sets")));
+        card.appendChild(row);
+      }
+      $("list").appendChild(card);
+    }
+  }).catch(() => { $("sub").textContent = "Couldn't load it. Check your connection."; });
+</script>
+</body>
+</html>
