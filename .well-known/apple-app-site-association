@@ -3,7 +3,10 @@
     "details": [
       {
         "appIDs": ["75F2MPX7R3.com.ronithcheriyan.inkro"],
-        "components": [{ "/": "/w/*", "comment": "A shared workout opens in Inkro" }]
+        "components": [
+          { "/": "/w/*", "comment": "A shared workout opens in Inkro" },
+          { "/": "/pt/*", "comment": "A PT's join link opens in Inkro" }
+        ]
       }
     ]
   }
